@@ -76,3 +76,10 @@ Desktop.ini
 *.workspace # General workspace files, can be from various tools
 *.suo       # Visual Studio Solution User Options
 *.sln.docstates # Visual Studio
+
+# AWS IoT Core secrets and certificates
+main/secrets.h
+main/Device_Certificate.crt
+main/Private_Key.key
+main/Public_Key.key
+main/AmazonRootCA1.pem
