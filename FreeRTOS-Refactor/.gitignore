@@ -83,3 +83,6 @@ main/Device_Certificate.crt
 main/Private_Key.key
 main/Public_Key.key
 main/AmazonRootCA1.pem
+
+# Other stuff
+.clangd

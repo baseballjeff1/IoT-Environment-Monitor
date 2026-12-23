@@ -1,0 +1,38 @@
+#ifndef BME280_H
+#define BME280_H
+
+#include "esp_err.h"
+#include <stdint.h>
+#include "esp_log.h"
+#include <string.h>
+
+#include "driver/spi_master.h"
+#include "driver/spi_slave.h"
+
+#define PIN_NUM_MOSI 23
+#define PIN_NUM_MISO 19
+#define PIN_NUM_CLK 18
+#define PIN_NUM_CS 5
+
+#define SPI_HOST_USED   SPI2_HOST
+
+typedef struct { // struct to hold bme280 SPI handle
+    spi_device_handle_t spi;
+} bme280_t;
+
+typedef struct { // struct to hold sensor data readings
+    float temperature;
+    float humidity;
+    float pressure;
+} bme280_data_t;
+
+// Initialize the BME280 sensor
+esp_err_t bme280_init(bme280_t *sensor);
+
+// Read sensor measurements
+esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len);
+
+// Write to a BME280 register
+esp_err_t bme280_write(bme280_t *sensor, uint8_t reg, uint8_t value);
+
+#endif

@@ -25,7 +25,15 @@
   "idf.port": "/dev/tty.usbserial-0001",
   "idf.currentSetup": "/Users/jeffreyfrederick/.espressif/v6.1.1/esp-idf",
   "idf.customExtraVars": {
+    "OPENOCD_SCRIPTS": "/Users/jeffreyfrederick/.espressif/tools/openocd-esp32/v0.12.0-esp32-20240318/openocd-esp32/share/openocd/scripts",
+    "ESP_ROM_ELF_DIR": "/Users/jeffreyfrederick/.espressif/tools/esp-rom-elfs/20240305/",
     "IDF_TARGET": "esp32"
   },
-  "idf.flashType": "UART"
+  "idf.flashType": "UART",
+  "clangd.path": "/Users/jeffreyfrederick/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=/Users/jeffreyfrederick/Desktop/Projects/IoT-Environment-Monitor/FreeRTOS-Refactor/build"
+  ]
 }
