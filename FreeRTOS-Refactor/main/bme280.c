@@ -86,3 +86,23 @@ esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len) 
 
     return ESP_OK;
 }
+
+esp_err_t bme280_configure(bme280_t *sensor) {
+    esp_err_t ret;
+
+    ret = bme280_write(sensor, CTRL_MEAS, OSRS_T | OSRS_P | MODE); // writes temperature and humidity sensor settings
+    ESP_ERROR_CHECK(ret);
+    ESP_LOGI(BME_TAG, "BME280 configured with CTRL_MEAS: 0x%02X", OSRS_T | OSRS_P | MODE);
+
+    ret = bme280_write(sensor, CTRL_HUM, OSRS_H); // writes humidity sensor settings
+    ESP_ERROR_CHECK(ret);
+    ESP_LOGI(BME_TAG, "BME280 configured with CTRL_HUM: 0x%02X", OSRS_H);
+
+    ret = bme280_write(sensor, CONFIG, FILTER); // writes configuration settings
+    ESP_ERROR_CHECK(ret);
+    ESP_LOGI(BME_TAG, "BME280 configured with CONFIG: 0x%02X", FILTER);
+
+    return ESP_OK;
+}
+
+esp_err_t bme280_read_raw(bme280_t *sensor)

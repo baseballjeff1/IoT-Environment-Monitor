@@ -14,6 +14,17 @@
 #define PIN_NUM_CLK 18
 #define PIN_NUM_CS 5
 
+#define CTRL_HUM 0xF2 // Humidity control register
+#define OSRS_H 0x01 // Humidity oversampling x1
+
+#define CTRL_MEAS 0xF4 // Measurement control register
+#define OSRS_T 0x20 // Temperature oversampling x1
+#define OSRS_P 0x04 // Pressure oversampling x1
+#define MODE 0x01 // Forced mode
+
+#define CONFIG 0xF5 // Configuration register
+#define FILTER 0x00 // Filter off
+
 #define SPI_HOST_USED   SPI2_HOST
 
 typedef struct { // struct to hold bme280 SPI handle
@@ -34,5 +45,8 @@ esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len);
 
 // Write to a BME280 register
 esp_err_t bme280_write(bme280_t *sensor, uint8_t reg, uint8_t value);
+
+// Configure the BME280 sensor
+esp_err_t bme280_configure(bme280_t *sensor);
 
 #endif

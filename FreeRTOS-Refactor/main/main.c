@@ -77,6 +77,7 @@ void app_main(void)
 {
     bme280_t sensor = {0};
     bme280_init(&sensor);
+    bme280_configure(&sensor);
 
     uint8_t chip_id = 0;
     bme280_read(&sensor, 0xD0, &chip_id, 1);
