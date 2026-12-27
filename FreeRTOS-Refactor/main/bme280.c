@@ -105,4 +105,10 @@ esp_err_t bme280_configure(bme280_t *sensor) {
     return ESP_OK;
 }
 
-esp_err_t bme280_read_raw(bme280_t *sensor)
+esp_err_t bme280_read_raw(bme280_t *sensor) {
+    // reads MSB, LSB, and XLSB for temperature, humidity, and pressure from the BME280 sensor
+    bme280_read(sensor, TEMP, &sensor->temp[0], 3);
+    bme280_read(sensor, HUM, &sensor->hum[0], 2);
+    bme280_read(sensor, PRESS, &sensor->pres[0], 3);
+    return ESP_OK;
+}

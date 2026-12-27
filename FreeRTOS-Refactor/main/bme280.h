@@ -25,10 +25,17 @@
 #define CONFIG 0xF5 // Configuration register
 #define FILTER 0x00 // Filter off
 
+#define PRESS 0xF7 // Pressure register
+#define TEMP 0xFA // Temperature register
+#define HUM 0xFD // Humidity register
+
 #define SPI_HOST_USED   SPI2_HOST
 
-typedef struct { // struct to hold bme280 SPI handle
+typedef struct { // struct to hold bme280 SPI handle and raw data readings
     spi_device_handle_t spi;
+    uint8_t temp[5]; // buffer to hold temperature data
+    uint8_t hum[3]; // buffer to hold humidity data
+    uint8_t pres[5]; // buffer to hold pressure data
 } bme280_t;
 
 typedef struct { // struct to hold sensor data readings
@@ -48,5 +55,8 @@ esp_err_t bme280_write(bme280_t *sensor, uint8_t reg, uint8_t value);
 
 // Configure the BME280 sensor
 esp_err_t bme280_configure(bme280_t *sensor);
+
+// Read raw sensor data (temperature, humidity, pressure)
+esp_err_t bme280_read_raw(bme280_t *sensor);
 
 #endif
