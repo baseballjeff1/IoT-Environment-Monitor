@@ -45,8 +45,9 @@ typedef struct { // struct to hold sensor data readings
 
 // Initialize the BME280 sensor
 esp_err_t bme280_init(bme280_t *sensor);
-void init_trimmers(bme280_t *sensor);
-static uint16_t read_u16_le(const uint8_t *data);
+void _init_trimmers(bme280_t *sensor);
+static uint16_t _read_u16_le(const uint8_t *data);
+static int16_t _sign_extend_12(uint16_t raw);
 
 // Read sensor measurements
 esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len);
@@ -61,6 +62,11 @@ esp_err_t bme280_configure(bme280_t *sensor);
 esp_err_t bme280_read_raw(bme280_t *sensor);
 
 // Callibrate the register readings into ADC values and convert to float
-esp_err_t bme280_callibrate(bme280_t *sensor, bme280_data_t *data);
+esp_err_t bme280_calibrate(bme280_t *sensor, bme280_data_t *data);
+
+// Compensation helper functions for ADC conversion to float values
+int32_t _compensate_T_int32(int32_t adc_T);
+uint32_t _compensate_P_int64(int32_t adc_P);
+uint32_t _compensate_H_int32(int32_t adc_H);
 
 #endif

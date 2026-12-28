@@ -76,12 +76,14 @@ static spi_device_handle_t bme280_spi;
 void app_main(void)
 {
     bme280_t sensor = {0};
+    bme280_data_t data = {0};
+
     bme280_init(&sensor);
     bme280_configure(&sensor);
-
-    uint8_t chip_id = 0;
-    bme280_read(&sensor, 0xD0, &chip_id, 1);
-    ESP_LOGI(TAG, "BME280 Chip ID: 0x%02X", chip_id);
-
     bme280_read_raw(&sensor);
+    bme280_calibrate(&sensor, &data);
+
+    printf("Temperature: %.2f C\n", data.temperature);
+    printf("Humidity: %.2f %%\n", data.humidity);
+    printf("Pressure: %.2f hPa\n", data.pressure);
 }
