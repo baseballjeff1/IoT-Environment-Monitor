@@ -95,4 +95,16 @@ void app_main(void)
     for (int i = 0; i < 3; i++) {
         ESP_LOGI(TAG, "Pressure Raw Data[%d]: 0x%02X", i, sensor.pres[i]);
     }
+
+    for (int i = 0; i < 3; i++) {
+        ESP_LOGI(TAG, "Reg Pressure Raw Data[%d]: 0x%02X", i, sensor.reg_data[i]);
+    }
+
+    for (int i = 3; i < 6; i++) {
+        ESP_LOGI(TAG, "Reg Temperature Raw Data[%d]: 0x%02X", i, sensor.reg_data[i]);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        ESP_LOGI(TAG, "Pressure Raw Data[%d]: 0x%02X", i, sensor.pres[i]);
+    }
 }

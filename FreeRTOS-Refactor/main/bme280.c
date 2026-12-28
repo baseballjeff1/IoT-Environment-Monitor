@@ -106,9 +106,15 @@ esp_err_t bme280_configure(bme280_t *sensor) {
 }
 
 esp_err_t bme280_read_raw(bme280_t *sensor) {
-    // reads MSB, LSB, and XLSB for temperature, humidity, and pressure from the BME280 sensor
-    bme280_read(sensor, TEMP, &sensor->temp[0], 3);
-    bme280_read(sensor, HUM, &sensor->hum[0], 2);
-    bme280_read(sensor, PRESS, &sensor->pres[0], 3);
+    bme280_read(sensor, PRESS, &sensor->reg_data[0], 8); // reads all 8 registers for temperature, humidity, and pressure
+                                                         // starts from PRESS reg and reads MSB, LSB, and XLSB for all
     return ESP_OK;
+}
+
+esp_err_t bme280_callibrate(bme280_t *sensor, bme280_data_t *data) {
+    uint32_t adc_T = (sensor->reg_data[0] << 12) | (sensor->reg_data[1] << 4) | (sensor->reg_data[2] >> 4); // 20-bit raw temperature value
+    uint32_t adc_P = (sensor->reg_data[3] << 12) | (sensor->reg_data[4] << 4) | (sensor->reg_data[5] >> 4); // 20-bit raw pressure value
+    uint16_t adc_H = (sensor->reg_data[6] << 8) | sensor->reg_data[7]; // 16-bit raw humidity value
+
+    
 }

@@ -33,9 +33,8 @@
 
 typedef struct { // struct to hold bme280 SPI handle and raw data readings
     spi_device_handle_t spi;
-    uint8_t temp[5]; // buffer to hold temperature data
-    uint8_t hum[3]; // buffer to hold humidity data
-    uint8_t pres[5]; // buffer to hold pressure data
+    uint8_t reg_data[8]; // buffer to hold register data for temperature, humidity, and pressure
+                         // [0-3] = temperature, [3-5] = pressure, [6-7] = humidity
 } bme280_t;
 
 typedef struct { // struct to hold sensor data readings
@@ -58,5 +57,8 @@ esp_err_t bme280_configure(bme280_t *sensor);
 
 // Read raw sensor data (temperature, humidity, pressure)
 esp_err_t bme280_read_raw(bme280_t *sensor);
+
+// Callibrate the register readings into ADC values and convert to float
+esp_err_t bme280_callibrate(bme280_t *sensor, bme280_data_t *data);
 
 #endif
