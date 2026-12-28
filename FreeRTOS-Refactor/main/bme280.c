@@ -2,6 +2,26 @@
 
 static const char *BME_TAG = "BME280";
 
+// Calibration parameters for BME280 as global variables
+uint16_t dig_T1;
+int16_t dig_T2;
+int16_t dig_T3;
+uint16_t dig_P1;
+int16_t dig_P2;
+int16_t dig_P3;
+int16_t dig_P4;
+int16_t dig_P5;
+int16_t dig_P6;
+int16_t dig_P7;
+int16_t dig_P8;
+int16_t dig_P9;
+uint8_t dig_H1;
+int16_t dig_H2;
+uint8_t dig_H3;
+int16_t dig_H4;
+int16_t dig_H5;
+int8_t dig_H6;
+
 esp_err_t bme280_init(bme280_t *sensor)
 {
     esp_err_t ret;
@@ -36,6 +56,46 @@ esp_err_t bme280_init(bme280_t *sensor)
     ESP_LOGI(BME_TAG, "SPI device attached!");
 
     return ESP_OK;
+}
+
+static uint16_t read_u16_le(const uint8_t *data)
+{
+    return ((uint16_t)data[1] << 8) | data[0];
+}
+
+void init_trimmers(bme280_t *sensor) {
+    // reads all compensation parameters for ADC conversion and stores them into global variables
+    // This function should be called after initializing the sensor
+    uint8_t callib_tp[26] = {0}; // buffer for temp and pres values and dig_H1
+    uint8_t callib_h[7] = {0}; // buffer for humidity values
+
+    bme280_read(sensor, 0x88, &callib_tp, 26);
+    bme280_read(sensor, 0xE1, &callib_h, 7);
+
+    // Temperature calibration
+    dig_T1 = read_u16_le(&calib_tp[0]);
+    dig_T2 = (int16_t)read_u16_le(&calib_tp[2]);
+    dig_T3 = (int16_t)read_u16_le(&calib_tp[4]);
+
+    // Pressure calibration
+    dig_P1 = read_u16_le(&calib_tp[6]);
+    dig_P2 = (int16_t)read_u16_le(&calib_tp[8]);
+    dig_P3 = (int16_t)read_u16_le(&calib_tp[10]);
+    dig_P4 = (int16_t)read_u16_le(&calib_tp[12]);
+    dig_P5 = (int16_t)read_u16_le(&calib_tp[14]);
+    dig_P6 = (int16_t)read_u16_le(&calib_tp[16]);
+    dig_P7 = (int16_t)read_u16_le(&calib_tp[18]);
+    dig_P8 = (int16_t)read_u16_le(&calib_tp[20]);
+    dig_P9 = (int16_t)read_u16_le(&calib_tp[22]);
+
+    // Humidity calibration
+    dig_H1 = calib_tp[25];
+    
+    dig_H2 = (int16_t)read_u16_le(&calib_h[0]);
+    dig_H3 = calib_h[2];
+    dig_H4 = (int16_t)((callib_h[3] << 4) | (callib_h[4] & 0x0F));
+    dig_H5 = (int16_t)((callib_h[5] << 4) | (callib_h[4] & 0xF0));
+    dig_H6 = (int8_t)callib_h[6];
 }
 
 esp_err_t bme280_write(bme280_t *sensor, uint8_t reg, uint8_t value) {
@@ -114,7 +174,7 @@ esp_err_t bme280_read_raw(bme280_t *sensor) {
 esp_err_t bme280_callibrate(bme280_t *sensor, bme280_data_t *data) {
     uint32_t adc_T = (sensor->reg_data[0] << 12) | (sensor->reg_data[1] << 4) | (sensor->reg_data[2] >> 4); // 20-bit raw temperature value
     uint32_t adc_P = (sensor->reg_data[3] << 12) | (sensor->reg_data[4] << 4) | (sensor->reg_data[5] >> 4); // 20-bit raw pressure value
-    uint16_t adc_H = (sensor->reg_data[6] << 8) | sensor->reg_data[7]; // 16-bit raw humidity value
+    uint32_t adc_H = (sensor->reg_data[6] << 8) | sensor->reg_data[7]; // 16-bit raw humidity value
 
-    
+
 }

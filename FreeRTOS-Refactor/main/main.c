@@ -84,27 +84,4 @@ void app_main(void)
     ESP_LOGI(TAG, "BME280 Chip ID: 0x%02X", chip_id);
 
     bme280_read_raw(&sensor);
-    for (int i = 0; i < 3; i++) {
-        ESP_LOGI(TAG, "Temperature Raw Data[%d]: 0x%02X", i, sensor.temp[i]);
-    }
-
-    for (int i = 0; i < 2; i++) {
-        ESP_LOGI(TAG, "Humidity Raw Data[%d]: 0x%02X", i, sensor.hum[i]);
-    }
-
-    for (int i = 0; i < 3; i++) {
-        ESP_LOGI(TAG, "Pressure Raw Data[%d]: 0x%02X", i, sensor.pres[i]);
-    }
-
-    for (int i = 0; i < 3; i++) {
-        ESP_LOGI(TAG, "Reg Pressure Raw Data[%d]: 0x%02X", i, sensor.reg_data[i]);
-    }
-
-    for (int i = 3; i < 6; i++) {
-        ESP_LOGI(TAG, "Reg Temperature Raw Data[%d]: 0x%02X", i, sensor.reg_data[i]);
-    }
-
-    for (int i = 0; i < 3; i++) {
-        ESP_LOGI(TAG, "Pressure Raw Data[%d]: 0x%02X", i, sensor.pres[i]);
-    }
 }

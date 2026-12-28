@@ -45,6 +45,8 @@ typedef struct { // struct to hold sensor data readings
 
 // Initialize the BME280 sensor
 esp_err_t bme280_init(bme280_t *sensor);
+void init_trimmers(bme280_t *sensor);
+static uint16_t read_u16_le(const uint8_t *data);
 
 // Read sensor measurements
 esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len);
