@@ -79,10 +79,7 @@ Desktop.ini
 
 # AWS IoT Core secrets and certificates
 main/secrets.h
-main/Device_Certificate.crt
-main/Private_Key.key
-main/Public_Key.key
-main/AmazonRootCA1.pem
+main/certs/
 
 # Other stuff
 .clangd
