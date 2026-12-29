@@ -9,18 +9,14 @@
 #include "freertos/queue.h"
 #include "freertos/event_groups.h"
 
-#include <secrets.h>
-#include "bme280.c"
-
+#include "bme280.h"
+#include "wifi.h"
 #include "mqtt_client.h"
 
 #define SENSOR_PERIOD_MS 1000 * 60 // Polling rate of one sample/minute
 #define SENSOR_QUEUE_LENGTH 5
 #define TASK_STACK_SIZE 2048
 #define THINGNAME "ESP32_BME280"
-
-#define WIFI_CONNECTED_BIT BIT0
-#define MQTT_CONNECTED_BIT BIT1
 
 static const char *TAG = "MAIN";
 
@@ -66,14 +62,38 @@ void read_data(void *pvParameters) {
 // Application entry point
 void app_main(void)
 {
-    ESP_LOGI(TAG, "Starting SPI sensor task");
-    bme280_init(&sensor);
-    bme280_configure(&sensor);
-    ESP_LOGI(TAG, "BME280 sensor initialized and configured over SPI");
+    // ESP_LOGI(TAG, "Starting SPI sensor task");
+    // bme280_init(&sensor);
+    // bme280_configure(&sensor);
+    // ESP_LOGI(TAG, "BME280 sensor initialized and configured over SPI");
 
-    // Queue handle to hold 5 data readings from bme280 sensor
-    sensor_queue = xQueueCreate(SENSOR_QUEUE_LENGTH, sizeof(bme280_data_t));
+    // // Queue handle to hold 5 data readings from bme280 sensor
+    // sensor_queue = xQueueCreate(SENSOR_QUEUE_LENGTH, sizeof(bme280_data_t));
 
-    xTaskCreate(measure_bme280, "Sensor Task", TASK_STACK_SIZE, NULL, 1, NULL);
-    xTaskCreate(read_data, "Queue Read", TASK_STACK_SIZE, NULL, 2, NULL);
+    // xTaskCreate(measure_bme280, "Sensor Task", TASK_STACK_SIZE, NULL, 1, NULL);
+    // xTaskCreate(read_data, "Queue Read", TASK_STACK_SIZE, NULL, 2, NULL);
+
+    // esp_log_level_set("wifi", ESP_LOG_WARN);
+    // esp_log_level_set("wifi_init", ESP_LOG_WARN);
+
+
+    //Initialize NVS
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+      ESP_ERROR_CHECK(nvs_flash_erase());
+      ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(ret);
+
+    if (CONFIG_LOG_MAXIMUM_LEVEL > CONFIG_LOG_DEFAULT_LEVEL) {
+        /* If you only want to open more logs in the wifi module, you need to make the max level greater than the default level,
+         * and call esp_log_level_set() before esp_wifi_init() to improve the log level of the wifi module. */
+        esp_log_level_set("wifi", CONFIG_LOG_MAXIMUM_LEVEL);
+    }
+
+    ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
+
+    esp_log_level_set("wifi", ESP_LOG_WARN);
+    esp_log_level_set("wifi_init", ESP_LOG_WARN);
+    wifi_init_sta();
 }
