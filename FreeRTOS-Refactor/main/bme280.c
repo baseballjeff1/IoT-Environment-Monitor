@@ -171,6 +171,16 @@ esp_err_t bme280_configure(bme280_t *sensor) {
     return ESP_OK;
 }
 
+esp_err_t bme280_ctrl_meas(bme280_t *sensor) {
+    // In forced mode, a write to CTRL_MEAS is required for the sensor to take another measurement
+    esp_err_t ret;
+
+    ret = bme280_write(sensor, CTRL_MEAS, OSRS_T | OSRS_P | MODE);
+    ESP_ERROR_CHECK(ret);
+
+    return ESP_OK;
+}
+
 esp_err_t bme280_read_raw(bme280_t *sensor) {
     return bme280_read(sensor, PRESS, &sensor->reg_data[0], 8); // reads all 8 registers for temperature, humidity, and pressure
                                                          // starts from PRESS reg and reads MSB, LSB, and XLSB for all

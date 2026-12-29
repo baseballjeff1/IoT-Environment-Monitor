@@ -38,52 +38,30 @@ static spi_device_handle_t bme280_spi;
 #define WIFI_CONNECTED_BIT BIT0
 #define MQTT_CONNECTED_BIT BIT1
 
-// void sensor_task(void *pvParameters)
-// {
-//     ESP_LOGI(TAG, "Starting SPI sensor task");
+void read_bme280_data(void *pvParameters) {
+    bme280_t *sensor = (bme280_t *)pvParameters;
 
-//     // Initialize sensor using SPI
-//     esp_err_t ret = init_sensor_spi();
+    while(1) {
+        bme280_ctrl_meas(sensor);
+        bme280_read_raw(sensor);
+        bme280_calibrate(sensor, &sensor->data);
 
-//     if (ret != ESP_OK) {
-//         ESP_LOGE(TAG, "Failed to initialize SPI sensor");
-//         vTaskDelete(NULL);
-//     }
+        printf("Temperature: %.2f C\n", sensor->data.temperature);
+        printf("Humidity: %.2f %%\n", sensor->data.humidity);
+        printf("Pressure: %.2f hPa\n", sensor->data.pressure);
 
-//     sensor_data_t sensor_data;
-
-//     while (1)
-//     {
-//         // Read sensor measurements over SPI
-//         ret = read_sensor_spi(&sensor_data);
-
-//         if (ret == ESP_OK) {
-//             ESP_LOGI(TAG,
-//                      "Temperature: %.2f C | Humidity: %.2f %% | Pressure: %.2f hPa",
-//                      sensor_data.temperature,
-//                      sensor_data.humidity,
-//                      sensor_data.pressure);
-//         }
-//         else {
-//             ESP_LOGE(TAG, "Failed to read sensor over SPI");
-//         }
-
-//         vTaskDelay(pdMS_TO_TICKS(SENSOR_PERIOD_MS));
-//     }
-// }
+        vTaskDelay(pdMS_TO_TICKS(SENSOR_PERIOD_MS));
+    }
+}
 
 // Application entry point
 void app_main(void)
 {
-    bme280_t sensor = {0};
-    bme280_data_t data = {0};
-
+    static bme280_t sensor = {0};
+    ESP_LOGI(TAG, "Starting SPI sensor task");
     bme280_init(&sensor);
     bme280_configure(&sensor);
-    bme280_read_raw(&sensor);
-    bme280_calibrate(&sensor, &data);
+    ESP_LOGI(TAG, "BME280 sensor initialized and configured over SPI");
 
-    printf("Temperature: %.2f C\n", data.temperature);
-    printf("Humidity: %.2f %%\n", data.humidity);
-    printf("Pressure: %.2f hPa\n", data.pressure);
+    xTaskCreate(read_bme280_data, "read_bme280_data", TASK_STACK_SIZE, &sensor, 1, NULL);
 }

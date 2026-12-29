@@ -31,17 +31,18 @@
 
 #define SPI_HOST_USED   SPI2_HOST
 
-typedef struct { // struct to hold bme280 SPI handle and raw data readings
-    spi_device_handle_t spi;
-    uint8_t reg_data[8]; // buffer to hold register data for temperature, humidity, and pressure
-                         // [0-3] = temperature, [3-5] = pressure, [6-7] = humidity
-} bme280_t;
-
 typedef struct { // struct to hold sensor data readings
     float temperature;
     float humidity;
     float pressure;
 } bme280_data_t;
+
+typedef struct { // struct to hold bme280 SPI handle and raw data readings
+    spi_device_handle_t spi;
+    uint8_t reg_data[8]; // buffer to hold register data for temperature, humidity, and pressure
+                         // [0-3] = temperature, [3-5] = pressure, [6-7] = humidity
+    bme280_data_t data; // struct to hold calibrated sensor readings
+} bme280_t;
 
 // Initialize the BME280 sensor
 esp_err_t bme280_init(bme280_t *sensor);
@@ -55,8 +56,9 @@ esp_err_t bme280_read(bme280_t *sensor, uint8_t reg, uint8_t *data, size_t len);
 // Write to a BME280 register
 esp_err_t bme280_write(bme280_t *sensor, uint8_t reg, uint8_t value);
 
-// Configure the BME280 sensor
+// Configure the BME280 sensor and CTRL_MEAS write
 esp_err_t bme280_configure(bme280_t *sensor);
+esp_err_t bme280_ctrl_meas(bme280_t *sensor);
 
 // Read raw sensor data (temperature, humidity, pressure)
 esp_err_t bme280_read_raw(bme280_t *sensor);
