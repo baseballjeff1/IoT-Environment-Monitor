@@ -2,6 +2,7 @@ idf_component_register(
     SRCS 
     "main.c"
     "bme280.c"
+    "wifi.c"
     INCLUDE_DIRS "."
     REQUIRES
         mqtt

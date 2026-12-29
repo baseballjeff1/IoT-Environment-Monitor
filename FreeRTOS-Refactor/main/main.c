@@ -2,21 +2,16 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <secrets.h>
+#include "esp_err.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/event_groups.h"
 
+#include <secrets.h>
 #include "bme280.c"
-#include "esp_log.h"
-#include "esp_err.h"
-#include "esp_event.h"
-#include "esp_netif.h"
-#include "nvs_flash.h"
 
-#include "esp_wifi.h"
 #include "mqtt_client.h"
 
 #define SENSOR_PERIOD_MS 1000 * 60 // Polling rate of one sample/minute
