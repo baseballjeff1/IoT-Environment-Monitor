@@ -3,6 +3,7 @@ idf_component_register(
     "main.c"
     "bme280.c"
     "wifi.c"
+    "mqtt.c"
     INCLUDE_DIRS "."
     REQUIRES
         mqtt
@@ -12,4 +13,8 @@ idf_component_register(
         nvs_flash
         esp_driver_spi
         esp_common
+    EMBED_TXTFILES
+        "certs/AmazonRootCA1.pem"
+        "certs/Device_Certificate.crt"
+        "certs/Private_Key.key"
 )
