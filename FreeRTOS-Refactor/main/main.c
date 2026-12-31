@@ -103,7 +103,7 @@ void bme280_measure(void *pvParameters) {
     }
 }
 
-void send_data(void *pvParameters) {
+void send_data_cloud(void *pvParameters) {
     // cloud task for receiving data measurements and sending to mqtt topic for aws iot core
     EventBits_t bits = xEventGroupWaitBits(system_events, WIFI_CONNECT_BIT | MQTT_BIT | SPI_CONFIG_BIT, 
         pdFALSE, pdFALSE, portMAX_DELAY);    
@@ -146,5 +146,5 @@ void app_main(void)
     xTaskCreate(bme280_spi_init, "BME280 spi init", TASK_STACK_SIZE, NULL, 1, NULL);
 
     xTaskCreate(bme280_measure, "Sensor Task", TASK_STACK_SIZE, NULL, 2, NULL);
-    xTaskCreate(send_data, "Could task", TASK_STACK_SIZE, NULL, 2, NULL);
+    xTaskCreate(send_data_cloud, "Cloud task", TASK_STACK_SIZE, NULL, 2, NULL);
 }
