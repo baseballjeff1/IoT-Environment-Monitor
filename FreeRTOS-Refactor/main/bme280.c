@@ -191,9 +191,10 @@ esp_err_t bme280_calibrate(bme280_t *sensor, bme280_data_t *data) {
     uint32_t adc_T = (sensor->reg_data[3] << 12) | (sensor->reg_data[4] << 4) | (sensor->reg_data[5] >> 4); // 20-bit raw pressure value
     uint32_t adc_H = (sensor->reg_data[6] << 8) | sensor->reg_data[7]; // 16-bit raw humidity value
 
-    data->temperature = _compensate_T_int32((int32_t)adc_T) / 100.0f; // Convert to degrees Celsius
-    data->pressure = _compensate_P_int64((int32_t)adc_P) / (256.0f * 100.0f); // Convert to hPa
-    data->humidity = _compensate_H_int32((int32_t)adc_H) / 1024.0f; // Convert to %RH
+    // Convert first, multiply by 100, truncate, then divide by 100
+    data->temperature = _compensate_T_int32((int32_t)adc_T) / 100.0f;
+    data->pressure    = _compensate_P_int64((int32_t)adc_P) / (256.0f * 100.0f);
+    data->humidity    = _compensate_H_int32((int32_t)adc_H) / 1024.0f;
 
     return ESP_OK;
 }

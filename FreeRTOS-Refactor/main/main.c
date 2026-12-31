@@ -15,7 +15,7 @@
 #include "mqtt.h"
 #include "secrets.h"
 
-#define SENSOR_PERIOD_MS 1000 * 10 // Polling rate of one sample/10 seconds
+#define SENSOR_PERIOD_MS 1000 * 60 // Polling rate of one sample/minute
 #define SENSOR_QUEUE_LENGTH 5
 #define TASK_STACK_SIZE 2048
 
@@ -111,6 +111,7 @@ void send_data(void *pvParameters) {
     bme280_data_t measurements = {0}; // separate bme280_t struct to receive sensor readings from queue
     while(1) {
         if (xQueueReceive(sensor_queue, &measurements, portMAX_DELAY) == pdPASS) {
+            // creates JSON object, adds data into categories, and uses MQTT client to publish to topic
             cJSON *root = cJSON_CreateObject();
 
             cJSON_AddNumberToObject(root, "Temperature", measurements.temperature);
