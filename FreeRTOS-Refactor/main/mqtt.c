@@ -1,5 +1,6 @@
 #include "mqtt.h"
 #include "secrets.h"
+#include "bme280.h"
 
 static const char *TAG = "MQTT";
 

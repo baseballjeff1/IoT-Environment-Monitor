@@ -13,6 +13,7 @@ idf_component_register(
         nvs_flash
         esp_driver_spi
         esp_common
+        cjson
     EMBED_TXTFILES
         "certs/AmazonRootCA1.pem"
         "certs/Device_Certificate.crt"

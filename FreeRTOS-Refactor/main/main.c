@@ -8,12 +8,14 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/event_groups.h"
+#include "cJSON.h"
 
 #include "bme280.h"
 #include "wifi.h"
 #include "mqtt.h"
+#include "secrets.h"
 
-#define SENSOR_PERIOD_MS 1000 * 60 // Polling rate of one sample/minute
+#define SENSOR_PERIOD_MS 1000 * 10 // Polling rate of one sample/10 seconds
 #define SENSOR_QUEUE_LENGTH 5
 #define TASK_STACK_SIZE 2048
 
@@ -30,7 +32,6 @@ static EventGroupHandle_t system_events;
 #define WIFI_CONNECT_BIT BIT0
 #define MQTT_BIT BIT1
 #define SPI_CONFIG_BIT BIT2
-#define SYSTEM_READY_BIT BIT3
 
 
 void wifi_connect(void *pvParameters) {
@@ -85,14 +86,14 @@ void mqtt_connect(void *pvParameters) {
 }
 
 void bme280_measure(void *pvParameters) {
+    // periodically reads from the sensor using implemented driver
+    EventBits_t bits = xEventGroupWaitBits(system_events, WIFI_CONNECT_BIT | MQTT_BIT | SPI_CONFIG_BIT, 
+        pdFALSE, pdFALSE, portMAX_DELAY);
+
     while(1) {
         bme280_ctrl_meas(&sensor);
         bme280_read_raw(&sensor);
         bme280_calibrate(&sensor, &sensor.data);
-
-        printf("Temperature: %.2f C\n", sensor.data.temperature);
-        printf("Humidity: %.2f %%\n", sensor.data.humidity);
-        printf("Pressure: %.2f hPa\n", sensor.data.pressure);
 
         if (xQueueSend(sensor_queue, &sensor.data, 0) != pdPASS) {
             ESP_LOGW(TAG, "Sensor queue full");
@@ -102,13 +103,33 @@ void bme280_measure(void *pvParameters) {
     }
 }
 
-void read_data(void *pvParameters) {
-    while(1) {
-        if (xQueueReceive(sensor_queue, &sensor.data, portMAX_DELAY) == pdPASS) {
+void send_data(void *pvParameters) {
+    // cloud task for receiving data measurements and sending to mqtt topic for aws iot core
+    EventBits_t bits = xEventGroupWaitBits(system_events, WIFI_CONNECT_BIT | MQTT_BIT | SPI_CONFIG_BIT, 
+        pdFALSE, pdFALSE, portMAX_DELAY);    
 
-            printf("Read Temperature: %.2f C\n", sensor.data.temperature);
-            printf("Read Humidity: %.2f %%\n", sensor.data.humidity);
-            printf("Read Pressure: %.2f hPa\n", sensor.data.pressure);
+    bme280_data_t measurements = {0}; // separate bme280_t struct to receive sensor readings from queue
+    while(1) {
+        if (xQueueReceive(sensor_queue, &measurements, portMAX_DELAY) == pdPASS) {
+            cJSON *root = cJSON_CreateObject();
+
+            cJSON_AddNumberToObject(root, "Temperature", measurements.temperature);
+            cJSON_AddNumberToObject(root, "Humidity", measurements.humidity);
+            cJSON_AddNumberToObject(root, "Pressure", measurements.pressure);
+
+            char *json_string = cJSON_PrintUnformatted(root);
+            cJSON_Delete(root);
+            
+            int msg_id = esp_mqtt_client_publish(client, AWS_IOT_PUBLISH_TOPIC, json_string, 0, 1, 0);
+            if (msg_id < 0) {
+                ESP_LOGE("UPLOAD", "MQTT publish failed");
+            } 
+            else {
+                ESP_LOGI("UPLOAD", "JSON published, msg_id=%d", msg_id);
+                ESP_LOGI("UPLOAD", "Payload: %s", json_string);
+            }
+
+            free(json_string);
         }
     }
 }
@@ -119,9 +140,10 @@ void app_main(void)
     sensor_queue = xQueueCreate(SENSOR_QUEUE_LENGTH, sizeof(bme280_data_t));
     system_events = xEventGroupCreate();
 
-    // xTaskCreate(measure_bme280, "Sensor Task", TASK_STACK_SIZE, NULL, 1, NULL);
-    // xTaskCreate(read_data, "Queue Read", TASK_STACK_SIZE, NULL, 2, NULL);
-
     xTaskCreate(wifi_connect, "WiFi connect", TASK_STACK_SIZE, NULL, 1, NULL);
     xTaskCreate(mqtt_connect, "MQTT connect", TASK_STACK_SIZE, NULL, 1, NULL);
+    xTaskCreate(bme280_spi_init, "BME280 spi init", TASK_STACK_SIZE, NULL, 1, NULL);
+
+    xTaskCreate(bme280_measure, "Sensor Task", TASK_STACK_SIZE, NULL, 2, NULL);
+    xTaskCreate(send_data, "Could task", TASK_STACK_SIZE, NULL, 2, NULL);
 }
