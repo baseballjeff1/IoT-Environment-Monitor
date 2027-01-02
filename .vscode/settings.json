@@ -1,3 +1,4 @@
 {
-    "idf.currentSetup": "/Users/jeffreyfrederick/.espressif/v6.1.1/esp-idf"
+    "idf.currentSetup": "/Users/jeffreyfrederick/.espressif/v6.1.1/esp-idf",
+    "cmake.sourceDirectory": "/Users/jeffreyfrederick/Desktop/Projects/IoT-Environment-Monitor/FreeRTOS-Refactor"
 }

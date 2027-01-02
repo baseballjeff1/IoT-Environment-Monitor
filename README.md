@@ -1,22 +1,23 @@
 # About the Project
 
-My IoT Environmental Monitoring System is an experimental project that I conducted to explore how IoT devices work and what role cloud services play into it.
-Throughout the researching process, I understood what IoT and it's impact on real-world industry. 
-It was a great opportunity to learn how I could leverage my interests in both hardware and software to make awesome projects from real-time sensor data.
+In this implemtation, I kept the main objective the same: read temperature, humidity, and pressure values from a sensor and transmit them to AWS IoT Core. However, I used a different code framework, including a new operating system, driver, and communication protocol. I learned a lot more about seperating functions into tasks, reading from registers, and handling global data through pointers.
 The project's materials are a breadboard, ESP32 WiFi microcontroller, jumper wires, and a BME280 module.
 
 ## Breadboard and Wire Management
 
 Here is how to wire the ESP32 and BME280 sensor:
 
-- Red Wire - 3.3V to VCC
-- Black Wire - GND to GND
-- Purple Wire - GPIO 22 Serial Clock Line pin
-- Blue Wire - GPIO 21 Serial Data Line pin
+- VCC: 3.3V
+- GND to GND
+- Serial Clock: GPIO 18 (green wire)
+- Serial Data Input - GPIO 23 (blue wire)
+- Chip Select - GPIO 5 (red wire)
+- Serial Data Output - GPIO 19 (purple wire)
+- 100 nF capacitor in series with VCC and GND
 
 ### Picture
 
-![IoT](https://github.com/user-attachments/assets/5e5c9252-e8a6-4f27-bc5b-f1d51caeabfa)
+![App Screenshot](breadboard.jpg)
 
 ## The Result
 
@@ -25,5 +26,4 @@ I then relayed JSON formatted messages to AWS IoT Core with the BME280's reading
 
 ## What I Learned
 
-Through my personal project, I gained foundational knowledge of IoT and its applications. I also experienced practical use of connecting a physical device to the AWS IoT Core to relay data.
-Another concept I learned was the MQTT protocol, how to create a publish / subscribe topic, and the purpose of certificates for secure connection.
+I learned how to use FreeRTOS with ESP-IDF to configure SPI and register read/write at a lower level. I also understood OS basics of task priority scheduling, event group driven outcomes, and queues for synchronization.
